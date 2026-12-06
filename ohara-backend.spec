@@ -18,7 +18,6 @@ collected = [
     'llama_index.core',
     'llama_index.embeddings.huggingface',
     'llama_index.vector_stores.qdrant',
-    'llama_index.readers.obsidian',
     'huggingface_hub',
     'qdrant_client',
     'uvicorn',                # loops/protocols loaded via dynamic import

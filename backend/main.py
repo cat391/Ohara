@@ -61,9 +61,8 @@ def _initialize():
         )
         indexer.initialize_index()
 
-        watcher = VaultWatcher(indexer=indexer, vault_path=vault_path)
-        # Daemon thread allows the watcher to run in the background
-        threading.Thread(target=watcher.start, daemon=True).start()
+        # Runs on watchdog's own daemon thread; returns immediately
+        VaultWatcher(indexer=indexer, vault_path=vault_path).start()
 
         app_state["phase"] = "running"
     except Exception as e:

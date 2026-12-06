@@ -52,6 +52,13 @@ npm install
 npm run tauri:dev
 ```
 
+Run the backend tests (fast and offline; they use a mock embedding model):
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
 To run the backend and frontend separately:
 
 ```bash
