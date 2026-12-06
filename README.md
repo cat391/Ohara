@@ -1,6 +1,8 @@
 # Ohara
 
-Ohara is a lightweight, local-first notes chatbot. It runs an on-device LLM and vector database so you can ask questions about your notes and get fast, cited answers. Everything happens on your machine, and after a one-time model download it works fully offline.
+> **macOS only.** Ohara requires a Mac with Apple Silicon (M1 or later). Windows, Linux and Intel Macs are not supported.
+
+Ohara is a lightweight, local-first notes chatbot for macOS. It runs an on-device LLM and vector database so you can ask questions about your notes and get fast, cited answers. Everything happens on your machine, and after a one-time model download it works fully offline.
 
 ## Features
 
@@ -16,6 +18,8 @@ Ohara is a lightweight, local-first notes chatbot. It runs an on-device LLM and 
 As notes grow across folders and formats, finding a specific fact gets slow and frustrating. Keyword search gives limited context in large vaults. Ohara lets you ask questions in plain language and points you back to the exact notes the answer came from.
 
 ## Installation
+
+**Requirements:** macOS on Apple Silicon (M1 or later).
 
 1. Download the latest `.dmg` from the [Releases](../../releases) page.
 2. Open the `.dmg` and drag **Ohara** into your Applications folder.
@@ -37,9 +41,11 @@ Models and the search index are stored in `~/Library/Application Support/dev.col
 - **LLM**: LiquidAI LFM2-1.2B-RAG running on llama.cpp with Metal GPU acceleration.
 - **Retrieval**: Notes are embedded with bge-small-en and stored in a local Qdrant vector database. A file watcher re-indexes notes as they change.
 
-## Development
+## Development (building from source)
 
-Requirements: Python 3.11, Node.js, and Rust.
+This section is only for working on Ohara's code. If you just want to use the app, download it from [Releases](../../releases) (see [Installation](#installation)); it bundles everything it needs, so you don't need Python, Node.js or Rust.
+
+Requirements for development: Python 3.11, Node.js, and Rust.
 
 ```bash
 # backend environment
