@@ -59,10 +59,15 @@ def _initialize():
             embed_dir=embed_dir,
             db_path=model_fetch.app_data_dir() / "qdrant_db",
         )
-        indexer.initialize_index()
+        indexer.open()
 
-        # Runs on watchdog's own daemon thread; returns immediately
+        # Watch before syncing so edits made during the sync aren't missed: their
+        # events wait for the sync to finish, then re-check the disk.
+        # Runs on watchdog's own daemon thread; returns immediately.
         VaultWatcher(indexer=indexer, vault_path=vault_path).start()
+
+        # Embeds only notes changed since the last launch
+        indexer.sync_vault()
 
         app_state["phase"] = "running"
     except Exception as e:
@@ -75,6 +80,10 @@ def _initialize():
 async def lifespan(app: FastAPI):
     threading.Thread(target=_initialize, daemon=True).start()
     yield
+    # Release the on-disk Qdrant lock so the next backend (e.g. after a vault
+    # switch) can open the index straight away
+    if indexer is not None:
+        indexer.close()
 
 
 app = FastAPI(lifespan=lifespan)

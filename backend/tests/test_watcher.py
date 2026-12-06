@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from conftest import indexed_notes
+from conftest import indexed_notes, spy_embeds
 from llm.watcher import VaultWatcher
 
 DEBOUNCE = 0.2
@@ -27,18 +27,11 @@ def key(path):
 
 @pytest.fixture
 def watched(vault, make_indexer):
-    """Indexer over `vault` with a live watcher; yields (indexer, update_ref_doc calls)."""
+    """Indexer over `vault` with a live watcher; yields (indexer, doc_ids embedded since start)."""
 
     def start():
         ix = make_indexer()
-        calls = []
-        original = ix.index.update_ref_doc
-
-        def spy(doc, **kw):
-            calls.append(doc.doc_id)
-            return original(doc, **kw)
-
-        ix.index.update_ref_doc = spy
+        calls = spy_embeds(ix)
         watcher = VaultWatcher(vault_path=vault, indexer=ix, debounce_seconds=DEBOUNCE)
         watcher.start()
         # FSEvents can deliver events from just before the stream started; let them drain

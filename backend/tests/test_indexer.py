@@ -2,7 +2,7 @@ import os
 import shutil
 from pathlib import Path
 
-from conftest import indexed_notes
+from conftest import indexed_notes, spy_embeds
 
 
 def key(path):
@@ -130,22 +130,19 @@ def test_deleting_a_folder_removes_its_notes(vault, make_indexer):
     assert set(indexed_notes(ix)) == {key(vault / "Keep.md")}
 
 
-def test_unchanged_content_is_not_re_embedded(vault, make_indexer, monkeypatch):
+def test_unchanged_content_is_not_re_embedded(vault, make_indexer):
     note = vault / "Pets.md"
     note.write_text("same")
     ix = make_indexer()
-
-    calls = []
-    original = ix.index.update_ref_doc
-    monkeypatch.setattr(ix.index, "update_ref_doc", lambda doc: (calls.append(doc.doc_id), original(doc)))
+    embedded = spy_embeds(ix)
 
     os.utime(note)  # touch without changing content
     ix.sync_path(note)
-    assert calls == []
+    assert embedded == []
 
     note.write_text("different")
     ix.sync_path(note)
-    assert calls == [key(note)]
+    assert embedded == [key(note)]
 
 
 def test_vault_given_through_a_symlink_uses_the_real_path(tmp_path, vault, make_indexer):
@@ -155,11 +152,7 @@ def test_vault_given_through_a_symlink_uses_the_real_path(tmp_path, vault, make_
     link = tmp_path / "vault-link"
     link.symlink_to(vault)
 
-    from llm.indexer import VectorIndexer
-    from llama_index.core.embeddings import MockEmbedding
-
-    ix = VectorIndexer(link, tmp_path / "x", tmp_path / "db2", embed_model=MockEmbedding(embed_dim=8))
-    ix.initialize_index()
+    ix = make_indexer(vault_path=link)
     note.write_text("Rex")
     ix.sync_path(Path(link) / "Pets.md")
 
